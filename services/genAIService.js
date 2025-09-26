@@ -96,10 +96,6 @@ export const generateResponseWithFunctions = async (
 			{ role: 'user', parts: [{ text: userText }] }
 		]
 
-		// Log para debugging
-		console.log(`📝 Historia limpiada: ${cleanedHistory.length} mensajes`)
-		console.log(`🎯 Contenido total: ${contents.length} elementos`)
-
 		// Primer request para detectar functionCall
 		const response = await genAI.models.generateContent({
 			model,
@@ -178,7 +174,6 @@ export const generateResponseWithFunctions = async (
 
 		// Si es error de historial corrupto, intentar con historial limpio
 		if (error.message && error.message.includes('required oneof field')) {
-			console.log('🔄 Reintentando con historial vacío...')
 			try {
 				// Reintentar sin historial
 				const response = await genAI.models.generateContent({

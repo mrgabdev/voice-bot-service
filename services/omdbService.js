@@ -66,8 +66,6 @@ export async function fetchMovies({ title, type, year }) {
 export async function fetchMovie({ title, type, year, imdbID }) {
 	if (!title) return { success: false, error: 'Falta el título o el IMDb ID' }
 
-	console.log(title, type, year, imdbID)
-
 	try {
 		const apiKey = config.omdb.apiKey
 		let url
@@ -93,8 +91,6 @@ export async function fetchMovie({ title, type, year, imdbID }) {
 				totalSeasons: data.totalSeasons || null,
 				imdbID: data.imdbID || null
 			}
-
-			console.log(cleaned)
 
 			return { success: true, data: cleaned }
 		}
@@ -129,8 +125,6 @@ export async function fetchMovie({ title, type, year, imdbID }) {
 			imdbID: data.imdbID || null
 		}
 
-		console.log(cleaned)
-
 		return { success: true, data: cleaned }
 	} catch (err) {
 		return { success: false, error: err.message }
@@ -163,8 +157,6 @@ export async function saveMovie({
 }) {
 	if (!title) return { success: false, error: 'Falta el título' }
 	if (!sessionId) return { success: false, error: 'Falta sessionId' }
-
-	console.log(title, imdbID, year, type, list, sessionId)
 
 	try {
 		// Obtener datos exactos de la película

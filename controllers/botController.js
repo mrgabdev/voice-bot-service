@@ -32,11 +32,17 @@ async function handleMovieQuery(inputText, sessionId, history) {
 		throw new Error(aiResult.error || 'Error generando respuesta del bot')
 	}
 
-	// Guardar contexto
-	history.push({ role: 'user', parts: [{ text: inputText }] })
-	history.push({ role: 'model', parts: [{ text: aiResult.response }] })
+	// Formatear historial para el frontend
+	const chatHistory = history.map((entry) => ({
+		role: entry.role,
+		content: entry.parts[0].text,
+		timestamp: new Date().toISOString()
+	}))
 
-	return aiResult.response
+	return {
+		response: aiResult.response,
+		history: chatHistory
+	}
 }
 
 export async function movieHandler(req, res) {
@@ -52,12 +58,12 @@ export async function movieHandler(req, res) {
 		fs.unlinkSync(req.file.path)
 		if (!transcription.success) throw new Error(transcription.error)
 
-		const response = await handleMovieQuery(
+		const result = await handleMovieQuery(
 			transcription.text,
 			sessionId,
 			history
 		)
-		res.json({ response })
+		res.json(result)
 	} catch (err) {
 		if (req.file) fs.unlinkSync(req.file.path)
 		res.status(500).json({ error: err.message })
@@ -72,8 +78,8 @@ export async function movieHandlerText(req, res) {
 
 	try {
 		const history = getConversation(sessionId)
-		const response = await handleMovieQuery(text, sessionId, history)
-		res.json({ response })
+		const result = await handleMovieQuery(text, sessionId, history)
+		res.json(result)
 	} catch (err) {
 		res.status(500).json({ error: err.message })
 	}
