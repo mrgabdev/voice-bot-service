@@ -23,6 +23,13 @@ const functionHandlers = {
 	[OMDB_FUNCTION_NAMES.GET_SAVED_MOVIES]: getSavedMovies
 }
 
+const neutralityInstruction = `
+You must detect the language of my message.
+Always reply in the same language I use, but keep your response neutral:
+- Avoid slang, localisms, or regional expressions.
+- Use standard, clear, and formal wording.
+`
+
 // Inicializar el cliente de GenAI
 export const initializeGenAI = () => {
 	try {
@@ -93,7 +100,10 @@ export const generateResponseWithFunctions = async (
 		const cleanedHistory = cleanHistory(history)
 		const contents = [
 			...cleanedHistory,
-			{ role: 'user', parts: [{ text: userText }] }
+			{
+				role: 'user',
+				parts: [{ text: neutralityInstruction }, { text: userText }]
+			}
 		]
 
 		// Primer request para detectar functionCall
@@ -129,8 +139,8 @@ export const generateResponseWithFunctions = async (
 				response: {
 					movies: movieData,
 					message: result.success
-						? `Encontré ${movieData.length} resultado(s). IMPORTANTE: Nunca menciones al usuario los IDs técnicos como imdbID. Solo habla del título, año, género, director, actores y sinopsis de forma natural y conversacional.`
-						: `No encontré resultados: ${result.error || 'sin detalles'}`
+						? `I found ${movieData.length} result(s). IMPORTANT: Never mention technical IDs such as imdbID to the user. Only describe the title, year, genre, director, actors, and synopsis naturally and conversationally.`
+						: `No results found: ${result.error || 'no details'}`
 				}
 			}
 
@@ -225,7 +235,7 @@ export const transcribeAudio = async (filePath) => {
 			model: config.genAI.model,
 			contents: createUserContent([
 				createPartFromUri(uploaded.uri, uploaded.mimeType),
-				'Genera una transcripción en español del audio hablado.'
+				'Generate a transcription of the spoken audio in the same language as the input.'
 			])
 		})
 
